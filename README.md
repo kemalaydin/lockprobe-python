@@ -1,6 +1,7 @@
 # LockProbe — Python Kilitleme ve Gecikme Telemetri SDK'sı
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python)](https://www.python.org/)
+[![PyPI](https://img.shields.io/badge/PyPI-kemalaydin--lockprobe%200.1.0-3776AB?logo=pypi)](https://pypi.org/project/kemalaydin-lockprobe/0.1.0/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 `lockprobe`, Python uygulamalarının veritabanı ve dağıtık kilit katmanlarına **araya girerek (context manager, decorator, DB-API proxy veya SQLAlchemy hook)** işlem gecikmesini, kilit bekleme süresini, sıcak satır yoğunluğunu ve PostgreSQL `pg_locks` / `pg_stat_activity` bloklanma durumunu izleyen; yapılandırılmış loglama yapan ve **LockBench Analiz Panosu**na yüklenebilir CSV telemetrisi üreten açık kaynak Python SDK'sıdır.
@@ -21,22 +22,27 @@
 
 ## Kurulum
 
-### 1. GitHub Üzerinden Kurulum
+### 1. PyPI Üzerinden Kurulum (Önerilen)
+
+- **PyPI Paketi:** https://pypi.org/project/kemalaydin-lockprobe/0.1.0/
+- **GitHub Deposu:** https://github.com/kemalaydin/lockprobe-python
+
+```bash
+pip install kemalaydin-lockprobe==0.1.0
+# PostgreSQL veya SQLAlchemy eklentileriyle:
+pip install "kemalaydin-lockprobe[psycopg]==0.1.0"
+pip install "kemalaydin-lockprobe[sqlalchemy]==0.1.0"
+```
+
+> Paket dağıtım adı `kemalaydin-lockprobe`, Python içi import adı ise `lockprobe` (`from lockprobe import Config, Probe`) olarak kullanılır.
+
+### 2. GitHub Üzerinden Kurulum
 
 ```bash
 pip install "git+https://github.com/kemalaydin/lockprobe-python.git@v0.1.0"
 # PostgreSQL veya SQLAlchemy eklentileriyle:
-pip install "lockprobe[psycopg] @ git+https://github.com/kemalaydin/lockprobe-python.git@v0.1.0"
-pip install "lockprobe[sqlalchemy] @ git+https://github.com/kemalaydin/lockprobe-python.git@v0.1.0"
-```
-
-### 2. PyPI Üzerinden Kurulum (Yayınlandıktan Sonra)
-
-```bash
-pip install lockprobe
-# PostgreSQL veya SQLAlchemy eklentileriyle:
-pip install "lockprobe[psycopg]"
-pip install "lockprobe[sqlalchemy]"
+pip install "kemalaydin-lockprobe[psycopg] @ git+https://github.com/kemalaydin/lockprobe-python.git@v0.1.0"
+pip install "kemalaydin-lockprobe[sqlalchemy] @ git+https://github.com/kemalaydin/lockprobe-python.git@v0.1.0"
 ```
 
 ### 3. Yerel Geliştirme / Monorepo İçinden Kurulum
