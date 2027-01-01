@@ -19,7 +19,6 @@ FROM pg_stat_activity
 WHERE datname = current_database() AND pid <> pg_backend_pid()
 """
 
-
 def infer_mechanism_from_sql(sql: str) -> str:
     """SQL metninden kullanılan kilitleme stratejisini otomatik çıkarır."""
     upper = sql.upper()
@@ -35,7 +34,6 @@ def infer_mechanism_from_sql(sql: str) -> str:
         return "pg_optimistic"
     return "sql_query"
 
-
 def infer_operation_from_sql(sql: str) -> str:
     """SQL ifadesinin türünü (SELECT/UPDATE/INSERT/DELETE) çıkarır."""
     trimmed = sql.lstrip().upper()
@@ -48,7 +46,6 @@ def infer_operation_from_sql(sql: str) -> str:
     if trimmed.startswith("DELETE"):
         return "sql_delete"
     return "sql_exec"
-
 
 def extract_key_hint(params: Any) -> str:
     """Sorgu parametrelerinden ilk anahtar ipucunu çıkarır."""
@@ -67,10 +64,8 @@ def extract_key_hint(params: Any) -> str:
     except Exception:
         return "query"
 
-
 def _extract_pool_stats(source: Any) -> tuple[int, int, float]:
     """psycopg_pool veya SQLAlchemy havuzundan bağlantı doluluğu bilgisini okur."""
-    # psycopg_pool.ConnectionPool.get_stats()
     get_stats = getattr(source, "get_stats", None)
     if callable(get_stats):
         try:
@@ -83,7 +78,6 @@ def _extract_pool_stats(source: Any) -> tuple[int, int, float]:
         except Exception:
             pass
 
-    # SQLAlchemy Engine.pool
     pool = getattr(source, "pool", None)
     if pool is not None:
         try:
@@ -96,23 +90,19 @@ def _extract_pool_stats(source: Any) -> tuple[int, int, float]:
 
     return 0, 0, 0.0
 
-
 def inspect_pg(probe: Probe, conn_or_pool: Any) -> LockSnapshot:
     """PostgreSQL pg_locks ve pg_stat_activity tablolarını sorgulayarak anlık kilit raporu üretir."""
     acquired, max_conns, util_pct = _extract_pool_stats(conn_or_pool)
 
-    # psycopg_pool veya SQLAlchemy Engine için bağlantı al
     if hasattr(conn_or_pool, "connection") and callable(conn_or_pool.connection):
         with conn_or_pool.connection() as conn:
             row = conn.execute(_PG_LOCK_QUERY).fetchone()
     elif hasattr(conn_or_pool, "connect") and callable(conn_or_pool.connect):
-        # SQLAlchemy Engine
         from sqlalchemy import text
 
         with conn_or_pool.connect() as conn:
             row = conn.execute(text(_PG_LOCK_QUERY)).fetchone()
     else:
-        # Standart DB-API 2.0 Connection (psycopg / psycopg2)
         with conn_or_pool.cursor() as cur:
             cur.execute(_PG_LOCK_QUERY)
             row = cur.fetchone()
@@ -141,7 +131,6 @@ def inspect_pg(probe: Probe, conn_or_pool: Any) -> LockSnapshot:
     )
     return snap
 
-
 def start_pg_inspector(
     probe: Probe,
     conn_or_pool: Any,
@@ -160,7 +149,6 @@ def start_pg_inspector(
     t = threading.Thread(target=_loop, name="lockprobe-pg-inspector", daemon=True)
     t.start()
     return t
-
 
 class TrackedCursor:
     """DB-API 2.0 imlecini (cursor) sararak tüm execute çağrılarını otomatik izler."""
@@ -205,7 +193,6 @@ class TrackedCursor:
         if hasattr(self._cursor, "__exit__"):
             return self._cursor.__exit__(*args)
         return None
-
 
 class TrackedConnection:
     """DB-API 2.0 bağlantısını sararak `.cursor()` ve `.execute()` çağrılarını otomatik izler."""
@@ -252,16 +239,13 @@ class TrackedConnection:
             return self._conn.__exit__(*args)
         return None
 
-
 def wrap_cursor(probe: Probe, cursor: Any, scenario: str = "custom") -> TrackedCursor:
     """Mevcut DB-API imlecini LockProbe izleme sarmalayıcısıyla döner."""
     return TrackedCursor(probe, cursor, scenario)
 
-
 def wrap_connection(probe: Probe, conn: Any, scenario: str = "custom") -> TrackedConnection:
     """Mevcut psycopg/psycopg2/sqlite3 bağlantısını LockProbe ile sarar."""
     return TrackedConnection(probe, conn, scenario)
-
 
 def instrument_sqlalchemy(probe: Probe, engine: Any, scenario: str = "custom") -> None:
     """SQLAlchemy Engine olaylarına bağlanarak tüm sorguları otomatik izler."""

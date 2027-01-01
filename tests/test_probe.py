@@ -16,12 +16,10 @@ from lockprobe import (
 )
 from lockprobe.pg_inspector import infer_mechanism_from_sql, inspect_pg
 
-
 class _FakePGError(Exception):
     def __init__(self, msg: str, sqlstate: str) -> None:
         super().__init__(msg)
         self.sqlstate = sqlstate
-
 
 class _FakePGCursor:
     def __init__(self, row: tuple[int, int, float]) -> None:
@@ -39,14 +37,12 @@ class _FakePGCursor:
     def __exit__(self, *_: object) -> None:
         return None
 
-
 class _FakePGConn:
     def __init__(self, row: tuple[int, int, float]) -> None:
         self._row = row
 
     def cursor(self) -> _FakePGCursor:
         return _FakePGCursor(self._row)
-
 
 class ProbeTests(unittest.TestCase):
     def test_track_and_csv_export(self) -> None:
@@ -62,7 +58,6 @@ class ProbeTests(unittest.TestCase):
                 )
             )
 
-            # 1) Kilit bekleme + kritik bölge ölçümü
             with probe.track(
                 operation="deduct_stock",
                 mechanism="pg_for_update",
@@ -73,7 +68,6 @@ class ProbeTests(unittest.TestCase):
                 span.mark_lock_acquired()
                 time.sleep(0.005)
 
-            # 2) Deadlock (SQLSTATE 40P01) yakalama
             with self.assertRaises(_FakePGError):
                 with probe.track(
                     operation="transfer_balance",
@@ -158,7 +152,6 @@ class ProbeTests(unittest.TestCase):
         )
         probe.close()
         raw.close()
-
 
 if __name__ == "__main__":
     unittest.main()

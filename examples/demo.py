@@ -17,7 +17,6 @@ import time
 
 from lockprobe import Config, Probe, start_pg_inspector, wrap_connection
 
-
 def run_local_simulation(probe: Probe) -> None:
     """Yüksek sıcak satır çekişmesi altında örnek telemetri üretir."""
     errors_lock = threading.Lock()
@@ -50,10 +49,9 @@ def run_local_simulation(probe: Probe) -> None:
     for t in threads:
         t.join()
 
-
 def run_with_postgres(dsn: str, probe: Probe) -> None:
     """psycopg üzerinden canlı PostgreSQL'e bağlanıp kilit durumunu ve sorguları izler."""
-    import psycopg  # type: ignore[import-not-found]
+    import psycopg
 
     with psycopg.connect(dsn) as inspect_conn:
         start_pg_inspector(probe, inspect_conn, interval_sec=0.5)
@@ -94,7 +92,6 @@ def run_with_postgres(dsn: str, probe: Probe) -> None:
         for t in threads:
             t.join()
 
-
 def main() -> None:
     out_csv = "python-sdk-telemetry-sample.csv"
     probe = Probe(
@@ -120,7 +117,6 @@ def main() -> None:
         f"Deadlock={st.deadlock_count}, p50={st.p50_ms:.2f}ms, p95={st.p95_ms:.2f}ms, "
         f"p99={st.p99_ms:.2f}ms, HotRow={st.hot_row_ratio * 100:.2f}%"
     )
-
 
 if __name__ == "__main__":
     main()

@@ -14,7 +14,6 @@ from .csv_exporter import CSVExporter
 
 F = TypeVar("F", bound=Callable[..., Any])
 
-
 @dataclass
 class Config:
     """SDK izleyicisinin çalışma, loglama ve CSV dışa aktarım ayarlarını tutar."""
@@ -26,7 +25,6 @@ class Config:
     logger: logging.Logger | None = None
     disable_console_log: bool = False
 
-
 @dataclass
 class OperationMeta:
     """İzlenen işlemin kilitleme mekanizması ve senaryo bağlamını tanımlar."""
@@ -35,7 +33,6 @@ class OperationMeta:
     mechanism: str = "unknown"
     scenario: str = "custom"
     resource_key: str = "default"
-
 
 @dataclass
 class LockSnapshot:
@@ -48,7 +45,6 @@ class LockSnapshot:
     pool_acquired_conns: int = 0
     pool_max_conns: int = 0
     pool_utilization_pct: float = 0.0
-
 
 @dataclass
 class TelemetryEvent:
@@ -72,7 +68,6 @@ class TelemetryEvent:
     succeeded: bool
     error_kind: str
 
-
 @dataclass
 class SummaryStats:
     """SDK tarafından o ana kadar toplanmış özet benchmark metrikleridir."""
@@ -88,7 +83,6 @@ class SummaryStats:
     avg_lock_wait_ms: float
     hot_row_ratio: float
     last_snapshot: LockSnapshot
-
 
 class Span:
     """Tek bir işlemin kilit alma ve kritik bölge sürelerini ayrı ayrı ölçer."""
@@ -149,7 +143,6 @@ class Span:
         )
         self._probe._record_event(ev, exc)
         return ev
-
 
 class Probe:
     """Uygulama koduna araya girerek süre takibi, kilit denetimi, loglama ve CSV üretimi yapar."""
@@ -297,7 +290,7 @@ class Probe:
                 ):
                     return fn(*args, **kwargs)
 
-            return wrapper  # type: ignore[return-value]
+            return wrapper
 
         return decorator
 
@@ -421,9 +414,7 @@ class Probe:
             try:
                 self.flush()
             except Exception:
-                # Arka plan döngüsü uygulama akışını kesmemelidir
                 pass
-
 
 def compute_hot_row_ratio(counts: dict[str, int], total: int) -> float:
     """En sık erişilen %10 anahtarın toplam trafik içindeki payını hesaplar."""
@@ -432,7 +423,6 @@ def compute_hot_row_ratio(counts: dict[str, int], total: int) -> float:
     vals = sorted(counts.values(), reverse=True)
     top_n = max(1, math.ceil(len(vals) * 0.1))
     return sum(vals[:top_n]) / total
-
 
 def classify_error(exc: BaseException | None) -> tuple[str, bool]:
     """PostgreSQL SQLSTATE kodları ve hata mesajlarından kilit/deadlock sınıfını çıkarır."""
@@ -467,7 +457,6 @@ def classify_error(exc: BaseException | None) -> tuple[str, bool]:
     if "timeout" in msg:
         return "timeout", False
     return "error", False
-
 
 def percentile(sorted_vals: list[float], p: float) -> float:
     """Sıralanmış listeden lineer interpolasyonlu yüzdelik hesaplar."""

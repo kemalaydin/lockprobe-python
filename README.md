@@ -115,29 +115,6 @@ make demo
 
 ---
 
-## PyPI ve GitHub'da Yayınlama Adımları
-
-1. [pyproject.toml](pyproject.toml) içindeki `Homepage` / `Repository` URL'lerini kendi GitHub deponuza göre güncelleyin.
-2. Yayın öncesi kontrolleri çalıştırın:
-   ```bash
-   pip install -e ".[dev]"
-   pytest -v
-   python -m build
-   twine check dist/*
-   ```
-3. Önce TestPyPI üzerinde doğrulayın, ardından PyPI'a yükleyin:
-   ```bash
-   twine upload --repository testpypi dist/*
-   twine upload dist/*
-   ```
-4. GitHub'da sürüm etiketi (`v0.1.0`) atın:
-   ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-
----
-
 ## Lisans
 
 Bu proje [MIT Lisansı](LICENSE) altında sunulmaktadır.
